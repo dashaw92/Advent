@@ -9,7 +9,7 @@
     (let [phase (first phases)
           phases (rest phases)
           state (intcode/bind-input init-state [phase output])
-          exec (intcode/run state)
+          exec (intcode/run-until intcode/halted? state)
           result (first (:output exec))]
       (if (empty? phases)
         result

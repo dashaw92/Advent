@@ -21,7 +21,7 @@
   [f overwrites]
   (let [init-state (intcode/read-state f)
         overwritten-state (overwrite-cells init-state overwrites)
-        output-state (intcode/run overwritten-state)
+        output-state (intcode/run-until intcode/halted? overwritten-state)
         pos0 (first (:tape output-state))]
     pos0))
 
@@ -31,7 +31,7 @@
     (loop [noun 0
            verb 0]
       (let [modded-state (overwrite-cells state [{:cell 1 :val noun} {:cell 2 :val verb}])
-            output (intcode/run modded-state)
+            output (intcode/run-until intcode/halted? modded-state)
             addr0 (first (:tape output))]
         (if (= 19690720 addr0)
           (+ (* noun 100) verb)

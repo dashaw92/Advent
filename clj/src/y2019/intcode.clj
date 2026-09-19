@@ -124,17 +124,17 @@
         func (:func (opcodes opcode))]
     (func args state)))
 
-(defn run
-  "Execute the Intcode program until it either halts (via :halted) or runs out of instructions (pc > count).
-  Pass a marker argument (idiomatically :debug) to this function to print debug information."
-  [state & debug?]
+(defn halted? [state] (contains? state :halted))
+(defn output? [state] (> 0 (count (:output state))))
+
+(defn run-until
+  "Execute the Intcode program until the predicate returns true or the tape runs out of instructions (pc > count)."
+  [pred state]
   (loop [state state]
-    (when debug? (println (:ip state) state))
-    (if (contains? state :halted)
+    (if (pred state)
       state
       (let [ip (:ip state)
             instrs (op+args state ip)]
-        (when debug? (println instrs))
         (if (nil? (first instrs))
           state
           (let [next-state (run-step instrs state)
