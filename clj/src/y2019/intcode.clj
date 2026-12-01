@@ -86,8 +86,8 @@
     a :r argument is an argument the opcode reads from the tape and can be subject to parameter modes (:position or :immediate)
     a :w argument is an output for the opcode and is *always* in :position mode
   :func is the opcode function to call when encountering this opcode (signature: [opcode [args] state])"
-  {1  {:params [:r :r :w] :func (partial binop +)}
-   2  {:params [:r :r :w] :func (partial binop *)}
+  {1  {:params [:r :r :w] :func (partial binop +')}
+   2  {:params [:r :r :w] :func (partial binop *')}
    3  {:params [:w] :func read-in}
    4  {:params [:r] :func write-out}
    5  {:params [:r :r] :func (partial jump (partial not= 0))}
@@ -125,7 +125,9 @@
     (func args state)))
 
 (defn halted? [state] (contains? state :halted))
-(defn output? [state] (> 0 (count (:output state))))
+(defn input? [state]
+  (let [[op & _] (op+args state (:ip state))]
+    (or (halted? state) (and (= 3 op) (empty? (:input state))))))
 
 (defn run-until
   "Execute the Intcode program until the predicate returns true or the tape runs out of instructions (pc > count)."
