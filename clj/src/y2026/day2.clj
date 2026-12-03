@@ -1,38 +1,23 @@
 (ns y2026.day2
   (:require [clojure.string :as str]))
 
-(defn solve-p1 [prog]
-  (loop [i 0
-         c 0
-         s (cycle "roygbv")]
-    (if (>= i (count prog))
-      c
-      (let [current (nth prog i)]
-        (if (= current (first s))
-          (recur (inc i) (+ c 6) s)
-          (if (= current (nth s 1))
-            (recur (inc i) (inc c) (rest s))
-            (recur i (inc c) (rest s))))))))
-
 (defn dist [a b]
   (let [idxA (str/index-of "roygbv" a)
         idxB (str/index-of "roygbv" b)]
-    (if (= idxA idxB)
-      6
-      (if (< idxA idxB)
+    (if (< idxA idxB)
         (- idxB idxA)
-        (+ 6 (- idxB idxA))))))
+        (+ 6 (- idxB idxA)))))
+
+(defn solve-p1 [prog]
+  (->> prog
+       (str \r)
+       (partition 2 1 prog)
+       drop-last
+       (map (fn [[a b]] (dist a b)))
+       (reduce +)))
 
 (defn solve-p2 [prog]
-  (let [s (cycle "roygbv")]
-    (loop [offset 0
-           prog prog]
-      (if (empty? prog)
-        offset
-        (let [prog (sort-by (partial dist (nth s offset)) > prog)
-              travel (dist (nth s offset) (first prog))]
-          ;(println offset (take 6 (drop offset s)) " -> " (first prog) travel prog)
-          (recur (+ offset travel) (rest prog)))))))
+  (solve-p1 (apply str (sort-by (partial dist \r) > prog))))
 
 ;;; Part 1
 ; Examples
