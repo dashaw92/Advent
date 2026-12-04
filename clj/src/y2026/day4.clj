@@ -24,16 +24,23 @@
         match?
         (recur (inc i) (and match? (char-matches? i code printed)))))))
 
-(defn combos [len]
-  (map (partial apply str) (combo/selections [\r \g \b \o \v \y] len)))
+(defn combos [items len]
+  (map (partial apply str) (combo/selections items len)))
+
+(defn requirements [code]
+  (let [concrete (filter (partial not= \?) code)]
+    (if (empty? concrete)
+      [\r]
+      concrete)))
 
 (defn shortest-instr [code]
   (loop [i 1]
     (if (>= i (count code))
       (count code)
-      (let [all-instrs-len (combos i)
+      (let [all-instrs-len (combos (requirements code) i)
             matches (filter (partial matches-code? code) all-instrs-len)
             instr (first matches)]
+        (println i " " instr " " code)
         (if (not (nil? instr))
           ;(do
           ;  (println (str "Found " instr " for " code " (length " i ")"))
@@ -47,5 +54,12 @@
        (map shortest-instr)
        (reduce +)))
 
-(solve "rgbrgbrgbr\n?rv\no??v???y\n??bg?v??\n??b?????\n???\n") ; 16
+(defn remove-nl [input]
+  (str/replace input "\n" ""))
+
+; Part 1 (very slow already)
+(solve "rgbrgbrgbr\n?rv\no??v???y\n??bg?v??\n??b?????\n???") ; 16
 (solve (slurp "src/y2026/day4.txt"))
+
+; Part 2 (is it just me or is it toasty in here?)
+(solve (remove-nl "rro??\n?g\n?g???\n??r?????\n??g?\n??\nyy?v?o\n???v\nb?g??\n?y??v?or\n????r?o\n??\n?????\n?r??v?r")) ; 16
